@@ -20,6 +20,59 @@ const mimeTypes = {
     '.pdf': 'application/pdf'
 };
 
+const PUBLIC_HTML_PATHS = new Set([
+    '/',
+    '/index.html',
+    '/registration.html',
+    '/forgot-password.html',
+    '/create-account.html'
+]);
+
+function resolveDataFile(fileName) {
+    const candidates = [
+        path.join(__dirname, '..', 'data', 'json', fileName),
+        path.join(__dirname, 'data', 'json', fileName),
+        path.join(__dirname, '..', fileName),
+        path.join(__dirname, fileName)
+    ];
+
+    return candidates.find(candidate => fs.existsSync(candidate)) || candidates[0];
+}
+
+function parseCookies(cookieHeader = '') {
+    return cookieHeader.split(';').reduce((acc, rawCookie) => {
+        const [key, ...rest] = rawCookie.trim().split('=');
+        if (!key) return acc;
+        acc[key] = decodeURIComponent(rest.join('='));
+        return acc;
+    }, {});
+}
+
+function isUserAuthorized(email) {
+    if (!email) return false;
+
+    const accountsPath = resolveDataFile('accounts.json');
+    if (!fs.existsSync(accountsPath)) return false;
+
+    try {
+        const accountsData = fs.readFileSync(accountsPath, 'utf8');
+        const accounts = JSON.parse(accountsData);
+        return Array.isArray(accounts) && accounts.some(account => account.email === email);
+    } catch (error) {
+        console.error('Ошибка проверки пользователя:', error);
+        return false;
+    }
+}
+
+function resolveStaticRoot() {
+    const candidates = [
+        __dirname,
+        path.join(__dirname, '..')
+    ];
+
+    return candidates.find(candidate => fs.existsSync(path.join(candidate, 'index.html'))) || candidates[0];
+}
+
 // Получить локальный IP
 function getLocalIP() {
     try {
@@ -77,7 +130,7 @@ function handleApiRequest(req, res) {
     }
     
     // Путь к данным студентов (из data/json)
-    const dataPath = path.join(__dirname, '..', 'data', 'json', '1_kurs.json');
+    const dataPath = resolveDataFile('1_kurs.json');
     
     // Читаем данные студентов
     fs.readFile(dataPath, 'utf8', (err, data) => {
@@ -192,7 +245,7 @@ function handleApiRequest(req, res) {
                     }
                     
                     // Путь к файлу с аккаунтами
-                    const accountsPath = path.join(__dirname, '..', 'data', 'json', 'accounts.json');
+                    const accountsPath = resolveDataFile('accounts.json');
                     let accounts = [];
                     
                     // Читаем существующие аккаунты
@@ -287,7 +340,7 @@ function handleApiRequest(req, res) {
                     const { email, password } = JSON.parse(body);
                     
                     // Путь к файлу с аккаунтами
-                    const accountsPath = path.join(__dirname, '..', 'data', 'json', 'accounts.json');
+                    const accountsPath = resolveDataFile('accounts.json');
                     
                     if (!fs.existsSync(accountsPath)) {
                         res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -322,6 +375,7 @@ function handleApiRequest(req, res) {
                                 email: account.email
                             };
                             
+                            res.setHeader('Set-Cookie', `authEmail=${encodeURIComponent(account.email)}; Path=/; HttpOnly; SameSite=Lax`);
                             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
                             res.end(JSON.stringify({
                                 success: true,
@@ -386,7 +440,7 @@ function handleApiRequest(req, res) {
             });
             
             // Проверяем количество зарегистрированных аккаунтов
-            const accountsPath = path.join(__dirname, '..', 'data', 'json', 'accounts.json');
+            const accountsPath = resolveDataFile('accounts.json');
             if (fs.existsSync(accountsPath)) {
                 try {
                     const accountsData = fs.readFileSync(accountsPath, 'utf8');
@@ -421,15 +475,16 @@ function handleApiRequest(req, res) {
 const httpServer = http.createServer((req, res) => {
     const remote = req.socket.remoteAddress || 'unknown';
     console.log(`${req.method} ${req.url} from ${remote}`);
+    const requestPath = new URL(req.url, 'http://localhost').pathname;
     
     // Обработка API маршрутов
-    if (req.url.startsWith('/api/')) {
+    if (requestPath.startsWith('/api/')) {
         handleApiRequest(req, res);
         return;
     }
     
     // Статус сервера
-    if (req.url === '/_status') {
+    if (requestPath === '/_status') {
         const addresses = [];
         const ifaces = os.networkInterfaces();
         for (const name of Object.keys(ifaces)) {
@@ -470,12 +525,15 @@ const httpServer = http.createServer((req, res) => {
         return;
     }
 
-    // Определяем путь к файлу (на уровень выше, где лежат HTML файлы)
-    let filePath = path.join(__dirname, '..', req.url);
+    const staticRoot = resolveStaticRoot();
+
+    // Определяем путь к статическому файлу
+    const safeRelativePath = requestPath.replace(/^\/+/, '');
+    let filePath = path.join(staticRoot, safeRelativePath);
     
     // Если корневой запрос, открываем index.html
-    if (req.url === '/' || req.url === '') {
-        filePath = path.join(__dirname, '..', 'index.html');
+    if (requestPath === '/' || requestPath === '') {
+        filePath = path.join(staticRoot, 'index.html');
     }
     
     // Если путь заканчивается на слэш, добавляем index.html
@@ -488,6 +546,18 @@ const httpServer = http.createServer((req, res) => {
     // Определяем тип контента
     const extname = String(path.extname(filePath)).toLowerCase();
     const contentType = mimeTypes[extname] || 'application/octet-stream';
+
+    const isHtmlRequest = extname === '.html' || requestPath === '/';
+    if (isHtmlRequest && !PUBLIC_HTML_PATHS.has(requestPath)) {
+        const cookies = parseCookies(req.headers.cookie);
+        const emailFromCookie = cookies.authEmail;
+
+        if (!isUserAuthorized(emailFromCookie)) {
+            res.writeHead(302, { Location: '/index.html' });
+            res.end();
+            return;
+        }
+    }
     
     // Читаем файл
     fs.readFile(filePath, (error, content) => {
