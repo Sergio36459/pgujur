@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Успеваемость - Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <!-- Подключаем Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/together_styles.css">
+    <style>
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .diary-container {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            min-height: calc(100vh - 150px);
+            box-sizing: border-box;
+        }
+
+        /* Общая статистика */
+        .stats-header {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card.gpa {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.rating {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.comparison {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Основная таблица */
+        .progress-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .progress-table th {
+            background: #855CF8;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #ddd;
+        }
+
+        .progress-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .progress-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+            background: #f8f9fa;
+        }
+
+        .grade-cell {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .grade-5 { color: #27ae60; }
+        .grade-4 { color: #3498db; }
+        .grade-3 { color: #f39c12; }
+        .grade-2 { color: #e74c3c; }
+
+        .trend-up { color: #27ae60; }
+        .trend-down { color: #e74c3c; }
+        .trend-stable { color: #95a5a6; }
+
+        /* Графики */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+
+        /* Рекомендации */
+        .recommendations {
+            background: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+        }
+
+        .recommendations h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .recommendations ul {
+            padding-left: 20px;
+        }
+
+        .recommendations li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        /* Детализация */
+        .details-toggle {
+            background: none;
+            border: none;
+            color: #3498db;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .module-details {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .module-table {
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .module-table td {
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Фильтры */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        /* Прогресс бар */
+        .progress-bar {
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Мобильная адаптация */
+        @media screen and (max-width: 768px) {
+            .stats-header {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                padding: 15px;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+            
+            .progress-table {
+                font-size: 12px;
+            }
+            
+            .progress-table th,
+            .progress-table td {
+                padding: 8px 4px;
+            }
+            
+            .diary-container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .school-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+                margin-left: 0;
+            }
+            
+            .logout-button {
+                position: fixed;
+                top: 15px;
+                right: 20px;
+                z-index: 1000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="school-header">
+        <span>Рыбницкий филиал ГОУ "ПГУ им. Т.Г.Шевченко"</span>
+        <div style="display: flex; align-items: center;">
+            <div class="nav-tabs">
+                <a href="main.html" class="nav-tab">Расписание занятий</a>
+                <a href="progress.html" class="nav-tab active">Успеваемость</a>
+                <a href="attendance.html" class="nav-tab">Посещаемость</a>
+                <a href="portfolio.html" class="nav-tab">Портфолио</a>
+                <a href="planning.html" class="nav-tab">Планирование</a>
+                <a href="analytics.html" class="nav-tab">Аналитика</a>
+            </div>
+            <button class="logout-button" onclick="logout()" style="margin-left: 30px;">Выйти</button>
+        </div>
+    </div>
+
+    <div class="diary-container">
+        <h2>Успеваемость: Иванов Сергей Сергеевич (I курс) / I семестр</h2>
+        
+        <!-- Общая статистика -->
+        <div class="stats-header">
+            <div class="stat-card gpa">
+                <div class="stat-label">СРЕДНИЙ БАЛЛ (GPA)</div>
+                <div class="stat-value" id="gpaValue">4.6</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 92%"></div>
+                </div>
+                <div>из 5.0 возможных</div>
+            </div>
+            
+            <div class="stat-card rating">
+                <div class="stat-label">РЕЙТИНГ В ГРУППЕ</div>
+                <div class="stat-value">3/13</div>
+                <div>Топ 23% студентов</div>
+            </div>
+            
+            <div class="stat-card comparison">
+                <div class="stat-label">ПРОГРЕСС</div>
+                <div class="stat-value">+0.4</div>
+                <div>По сравнению с началом семестра</div>
+            </div>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterSubjects('all')">Все предметы</button>
+            <button class="filter-btn" onclick="filterSubjects('technical')">Технические</button>
+            <button class="filter-btn" onclick="filterSubjects('humanitarian')">Гуманитарные</button>
+            <button class="filter-btn" onclick="filterSubjects('physical')">Физкультура</button>
+        </div>
+
+        <!-- Основная таблица успеваемости -->
+        <table class="progress-table" id="progressTable">
+            <thead>
+                <tr>
+                    <th>Предмет</th>
+                    <th>Текущая оценка</th>
+                    <th>Прогноз итоговой</th>
+                    <th>Динамика</th>
+                    <th>Процент выполнения</th>
+                    <th>Детализация</th>
+                </tr>
+            </thead>
+            <tbody id="progressBody">
+                <!-- Данные загружаются через JS -->
+            </tbody>
+        </table>
+
+        <!-- Графики -->
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>Динамика успеваемости</h3>
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3>Распределение оценок</h3>
+                <div class="chart-container">
+                    <canvas id="gradesChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3>Сравнение с прошлым семестром</h3>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Рекомендации по улучшению -->
+        <div class="recommendations">
+            <h3>📈 Рекомендации по улучшению успеваемости</h3>
+            <ul id="recommendationsList">
+                <!-- Рекомендации загружаются через JS -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Получаем текущую дату для заголовка
+        const currentDate = new Date();
+        const currentMonth = currentDate.toLocaleString('ru-RU', { month: 'long' });
+        const currentYear = currentDate.getFullYear();
+        
+        // Обновляем заголовок
+        document.querySelector('h2').textContent = 
+            `Успеваемость: Иванов Сергей Сергеевич (I курс) / ${currentMonth} ${currentYear}`;
+
+        // Данные успеваемости с увеличенными баллами
+        const progressData = [
+            {
+                id: 1,
+                subject: 'Высшая математика',
+                category: 'technical',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'up',
+                progress: 98,
+                modules: [
+                    { name: 'Пределы функций', grade: 5 },
+                    { name: 'Производные', grade: 5 },
+                    { name: 'Интегралы', grade: 5 }
+                ],
+                lastSemesterGrade: 5
+            },
+            {
+                id: 2,
+                subject: 'Программирование',
+                category: 'technical',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'up',
+                progress: 96,
+                modules: [
+                    { name: 'Основы C++', grade: 5 },
+                    { name: 'Алгоритмы', grade: 5 },
+                    { name: 'Структуры данных', grade: 5 },
+                    { name: 'ООП', grade: 4 }
+                ],
+                lastSemesterGrade: null
+            },
+            {
+                id: 3,
+                subject: 'Основы российской государственности',
+                category: 'humanitarian',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'up',
+                progress: 95,
+                modules: [
+                    { name: 'Конституция РФ', grade: 5 },
+                    { name: 'Государственное устройство', grade: 5 },
+                    { name: 'Права граждан', grade: 5 }
+                ],
+                lastSemesterGrade: null
+            },
+            {
+                id: 4,
+                subject: 'Введение в проф.деятельность',
+                category: 'technical',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'up',
+                progress: 94,
+                modules: [
+                    { name: 'Основы профессии', grade: 5 },
+                    { name: 'Этика программиста', grade: 5 },
+                    { name: 'Проектная работа', grade: 4 }
+                ],
+                lastSemesterGrade: null
+            },
+            {
+                id: 5,
+                subject: 'Украинский язык',
+                category: 'humanitarian',
+                currentGrade: 4,
+                forecastGrade: 4,
+                trend: 'stable',
+                progress: 85,
+                modules: [
+                    { name: 'Грамматика', grade: 4 },
+                    { name: 'Лексика', grade: 4 },
+                    { name: 'Письмо', grade: 5 }
+                ],
+                lastSemesterGrade: 4
+            },
+            {
+                id: 6,
+                subject: 'История России',
+                category: 'humanitarian',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'up',
+                progress: 92,
+                modules: [
+                    { name: 'Древняя Русь', grade: 5 },
+                    { name: 'Имперский период', grade: 5 },
+                    { name: 'XX век', grade: 5 }
+                ],
+                lastSemesterGrade: 4
+            },
+            {
+                id: 7,
+                subject: 'Информатика',
+                category: 'technical',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'stable',
+                progress: 97,
+                modules: [
+                    { name: 'Аппаратное обеспечение', grade: 5 },
+                    { name: 'Программное обеспечение', grade: 5 },
+                    { name: 'Сети', grade: 5 }
+                ],
+                lastSemesterGrade: 5
+            },
+            {
+                id: 8,
+                subject: 'Иностранный язык',
+                category: 'humanitarian',
+                currentGrade: 4,
+                forecastGrade: 5,
+                trend: 'up',
+                progress: 88,
+                modules: [
+                    { name: 'Грамматика', grade: 4 },
+                    { name: 'Разговорная речь', grade: 5 },
+                    { name: 'Аудирование', grade: 5 }
+                ],
+                lastSemesterGrade: 4
+            },
+            {
+                id: 9,
+                subject: 'Физическая культура',
+                category: 'physical',
+                currentGrade: 5,
+                forecastGrade: 5,
+                trend: 'stable',
+                progress: 100,
+                modules: [
+                    { name: 'Нормативы', grade: 5 },
+                    { name: 'Теория', grade: 5 },
+                    { name: 'Посещаемость', grade: 5 }
+                ],
+                lastSemesterGrade: 5
+            }
+        ];
+
+        // Рекомендации
+        const recommendations = [
+            "Отличные результаты! Продолжайте в том же духе",
+            "Уделите внимание иностранному языку для повышения до отличной оценки",
+            "Готовьтесь к финальным проектам по программированию",
+            "Поддерживайте высокий уровень успеваемости до конца семестра"
+        ];
+
+        // Инициализация графиков
+        let progressChart, gradesChart, comparisonChart;
+
+        function initCharts() {
+            // Получаем текущий средний балл
+            const currentGPA = calculateGPA();
+            
+            // График динамики успеваемости - только 4 месяца
+            const progressCtx = document.getElementById('progressChart').getContext('2d');
+            progressChart = new Chart(progressCtx, {
+                type: 'line',
+                data: {
+                    // Только 4 месяца без января и февраля
+                    labels: ['Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+                    datasets: [{
+                        label: 'Средний балл',
+                        // Динамика за 4 месяца, заканчивая текущим GPA
+                        data: [4.2, 4.4, 4.5, currentGPA],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 4,
+                            max: 5,
+                            ticks: {
+                                stepSize: 0.2
+                            }
+                        }
+                    }
+                }
+            });
+
+            // График распределения оценок
+            const gradesCtx = document.getElementById('gradesChart').getContext('2d');
+            gradesChart = new Chart(gradesCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['5 (отлично)', '4 (хорошо)', '3 (удовл.)'],
+                    datasets: [{
+                        data: [7, 2, 0],
+                        backgroundColor: [
+                            '#27ae60',
+                            '#3498db',
+                            '#f39c12'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // График сравнения с прошлым семестром
+            const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+            comparisonChart = new Chart(comparisonCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Математика', 'Информатика', 'История', 'Языки'],
+                    datasets: [{
+                        label: 'Прошлый семестр',
+                        data: [4.8, 5, 4, 3.8],
+                        backgroundColor: 'rgba(149, 165, 166, 0.5)',
+                        borderColor: '#95a5a6'
+                    }, {
+                        label: 'Текущий семестр',
+                        data: [5, 5, 5, 4.5],
+                        backgroundColor: 'rgba(52, 152, 219, 0.5)',
+                        borderColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 3.5,
+                            max: 5
+                        }
+                    }
+                }
+            });
+        }
+
+        // Расчет среднего балла
+        function calculateGPA(data = progressData) {
+            let totalWeighted = 0;
+            let totalWeight = 0;
+            
+            data.forEach(item => {
+                totalWeighted += item.currentGrade;
+                totalWeight += 1;
+            });
+            
+            return totalWeight > 0 ? (totalWeighted / totalWeight).toFixed(1) : '0.0';
+        }
+
+        // Загрузка данных в таблицу
+        function loadProgressData(filter = 'all') {
+            const tbody = document.getElementById('progressBody');
+            tbody.innerHTML = '';
+
+            let filteredData = progressData;
+            if (filter !== 'all') {
+                filteredData = progressData.filter(item => item.category === filter);
+            }
+
+            // Рассчитываем и обновляем средний балл
+            const currentGPA = calculateGPA(filteredData);
+            document.getElementById('gpaValue').textContent = currentGPA;
+            
+            // Обновляем прогресс-бар (92% соответствует 4.6 из 5.0)
+            const gpaPercentage = (currentGPA / 5 * 100).toFixed(0);
+            document.querySelector('.progress-fill').style.width = `${gpaPercentage}%`;
+
+            // Обновляем график, если он уже создан
+            if (progressChart) {
+                // Обновляем последнее значение на графике
+                const currentData = [...progressChart.data.datasets[0].data];
+                currentData[3] = parseFloat(currentGPA);
+                progressChart.data.datasets[0].data = currentData;
+                progressChart.update();
+            }
+
+            filteredData.forEach(item => {
+                const gradeClass = `grade-${item.currentGrade}`;
+                const trendIcon = item.trend === 'up' ? '📈' : 
+                                    item.trend === 'down' ? '📉' : '📊';
+                const trendClass = `trend-${item.trend}`;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${item.subject}</strong></td>
+                    <td class="grade-cell ${gradeClass}">${item.currentGrade}</td>
+                    <td class="grade-cell ${gradeClass}">${item.forecastGrade}</td>
+                    <td class="${trendClass}">${trendIcon}</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${item.progress}%"></div>
+                        </div>
+                        ${item.progress}%
+                    </td>
+                    <td>
+                        <button class="details-toggle" onclick="toggleDetails(${item.id})">🔍 Показать</button>
+                    </td>
+                `;
+                
+                // Добавляем строку с детализацией (без веса в итоге)
+                const detailRow = document.createElement('tr');
+                detailRow.id = `details-${item.id}`;
+                detailRow.className = 'module-details';
+                detailRow.innerHTML = `
+                    <td colspan="6">
+                        <table class="module-table">
+                            <thead>
+                                <tr>
+                                    <th>Модуль/Тема</th>
+                                    <th>Оценка</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${item.modules.map(module => `
+                                    <tr>
+                                        <td>${module.name}</td>
+                                        <td class="grade-cell grade-${module.grade}">${module.grade}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+                tbody.appendChild(detailRow);
+            });
+        }
+
+        // Переключение детализации
+        function toggleDetails(id) {
+            const details = document.getElementById(`details-${id}`);
+            const button = event.target;
+            
+            if (details.style.display === 'table-row') {
+                details.style.display = 'none';
+                button.textContent = '🔍 Показать';
+            } else {
+                details.style.display = 'table-row';
+                button.textContent = '🔒 Скрыть';
+            }
+        }
+
+        // Фильтрация предметов
+        function filterSubjects(category) {
+            // Обновляем активную кнопку фильтра
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Загружаем отфильтрованные данные
+            loadProgressData(category);
+        }
+
+        // Загрузка рекомендаций
+        function loadRecommendations() {
+            const list = document.getElementById('recommendationsList');
+            list.innerHTML = '';
+            
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                list.appendChild(li);
+            });
+        }
+
+        // Функция выхода
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+
+            // Загружаем данные
+            loadProgressData();
+            loadRecommendations();
+            initCharts();
+        
+    </script>
+</body>
+</html>

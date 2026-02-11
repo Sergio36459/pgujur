@@ -1,0 +1,150 @@
+[
+  {
+    "type": "header",
+    "version": "5.2.0",
+    "comment": "Export to JSON plugin for PHPMyAdmin"
+  },
+  {
+    "type": "database",
+    "name": "students"
+  },
+  {
+    "type": "table",
+    "name": "1_kurs",
+    "database": "students",
+    "data": [
+      {
+        "id": "1",
+        "Имя": "Даниил",
+        "Фамилия": "Федоренко",
+        "Отчество": "Олегович",
+        "КодВхода": "14881488",
+        "Access": "ADMIN",
+        "eMail": "daniil.fedorenko.07@mail.ru",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "2",
+        "Имя": "Cергей",
+        "Фамилия": "Иванов",
+        "Отчество": "Сергеевич",
+        "КодВхода": "13371488",
+        "Access": "ADMIN",
+        "eMail": "leintander2@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "3",
+        "Имя": "Александр",
+        "Фамилия": "Асауляк",
+        "Отчество": "Русланович",
+        "КодВхода": "48392751",
+        "Access": "STUDENT",
+        "eMail": "user@example.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "4",
+        "Имя": "Григорий",
+        "Фамилия": "Безруков",
+        "Отчество": "Викторович",
+        "КодВхода": "91560384",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "5",
+        "Имя": "Валентин",
+        "Фамилия": "Жук",
+        "Отчество": "Васильевич",
+        "КодВхода": "76018429",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "6",
+        "Имя": "Егор",
+        "Фамилия": "Карпаненко",
+        "Отчество": "Игоревич",
+        "КодВхода": "63845192",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "7",
+        "Имя": "Артем",
+        "Фамилия": "Миронов",
+        "Отчество": "Иванович",
+        "КодВхода": "27489016",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "8",
+        "Имя": "Анастасия",
+        "Фамилия": "Фонарюк",
+        "Отчество": "Павловна",
+        "КодВхода": "80927635",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "9",
+        "Имя": "Николай",
+        "Фамилия": "Спиридонов",
+        "Отчество": "Анатольевич",
+        "КодВхода": "14273890",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "10",
+        "Имя": "Даниил",
+        "Фамилия": "Чебан",
+        "Отчество": "Александрович",
+        "КодВхода": "38196425",
+        "Access": "ELDER",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "11",
+        "Имя": "Снежана",
+        "Фамилия": "Цуркан",
+        "Отчество": "Ивановна",
+        "КодВхода": "59602847",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      },
+      {
+        "id": "12",
+        "Имя": "Диана",
+        "Фамилия": "Черней",
+        "Отчество": "Владимировна",
+        "КодВхода": "70482519",
+        "Access": "STUDENT",
+        "eMail": "example@gmail.com",
+        "User": null,
+        "Password": ""
+      }
+    ]
+  }
+]

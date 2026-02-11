@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Посещаемость - Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="css/together_styles.css">
+    <style>
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .diary-container {
+        margin: 20px 20px 0; /* Добавлен верхний отступ 20px */
+        padding: 20px;
+        background-color: white;
+        min-height: calc(100vh - 150px); /* Уменьшено на 20px для компенсации */
+        box-sizing: border-box;
+        }
+
+        .portfolio-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .upload-block {
+            border: 1px dashed #3498db;
+            border-radius: 10px;
+            padding: 16px;
+            background: #f7fbff;
+        }
+
+        .upload-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-input {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.25);
+        }
+
+        .upload-status {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .upload-hint {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            list-style: none;
+            padding: 0;
+        }
+
+        .file-item {
+            padding: 10px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .file-name {
+            font-weight: 600;
+        }
+
+        .file-meta {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .file-desc {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            border: 1px solid #d6e6f5;
+            border-radius: 6px;
+            min-height: 70px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .file-desc:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12);
+        }
+        @media screen and (max-width: 768px) {
+            /* Общие стили для всех страниц */
+            body {
+                font-size: 14px;
+            }
+            
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .header-content {
+                gap: 10px;
+            }
+            
+            .header-title h1 {
+                font-size: 16px;
+            }
+            
+            .header-title p {
+                font-size: 12px;
+            }
+            
+            .school-header {
+                padding: 10px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .nav-tabs {
+                gap: 15px;
+                margin-left: 0;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                width: 100%;
+            }
+            
+            .nav-tab {
+                font-size: 13px;
+                padding: 6px 0;
+            }
+            
+            .diary-container {
+                margin: 10px 10px 0;
+                padding: 15px;
+                min-height: calc(100vh - 180px);
+            }
+            
+            .diary-title {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+            .logout-button {
+                position: fixed !important;
+                top: 15px !important;
+                right: 20px !important;
+                width: auto !important;
+                padding: 8px 16px !important;
+                font-size: 12px !important;
+                margin-left: 0 !important;
+                z-index: 1000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="school-header">
+        <span>Рыбницкий филиал ГОУ "ПГУ им. Т.Г.Шевченко"</span>
+        <div style="display: flex; align-items: center;">
+            <div class="nav-tabs">
+                <a href="main.html" class="nav-tab">Расписание занятий</a>
+                <a href="progress.html" class="nav-tab">Успеваемость</a>
+                <a href="attendance.html" class="nav-tab">Посещаемость</a>
+                <a href="portfolio.html" class="nav-tab active">Портфолио</a>
+                <a href="planning.html" class="nav-tab">Планирование</a>
+                <a href="analytics.html" class="nav-tab">Аналитика</a>
+            </div>
+            <button class="logout-button" onclick="logout()" style="margin-left: 30px;">Выйти</button>
+        </div>
+    </div>
+    <div class="diary-container">
+        <h2 class="diary-title">Портфолио студента</h2>
+        <p>Здесь можно хранить достижения, проекты, сертификаты и другие материалы.</p>
+
+        <div class="portfolio-card">
+            <div class="upload-title">Загрузка материалов</div>
+            <div class="upload-hint">Прикрепите файлы (PDF, JPG, PNG, DOCX и др.) для пополнения портфолио.</div>
+            <input class="upload-input" type="file" id="portfolioFiles" multiple />
+            <ul class="file-list" id="fileList">
+                <li class="file-item">Файлы ещё не выбраны</li>
+            </ul>
+            <div class="upload-actions">
+                <button class="upload-btn" id="uploadBtn" type="button">Загрузить</button>
+                <span class="upload-status" id="uploadStatus">Файлы ещё не выбраны</span>
+            </div>
+        </div>
+
+        <div class="portfolio-card">
+            <div class="upload-title">Идеи для содержания</div>
+            <div class="portfolio-grid">
+                <div class="upload-block">
+                    <div class="upload-title">Достижения</div>
+                    <div class="upload-hint">Дипломы, сертификаты, грамоты, награды.</div>
+                </div>
+                <div class="upload-block">
+                    <div class="upload-title">Проекты</div>
+                    <div class="upload-hint">Ссылки на репозитории, презентации, скриншоты, описание результатов.</div>
+                </div>
+                <div class="upload-block">
+                    <div class="upload-title">Научная активность</div>
+                    <div class="upload-hint">Публикации, тезисы докладов, участие в конференциях.</div>
+                </div>
+                <div class="upload-block">
+                    <div class="upload-title">Внеучебное</div>
+                    <div class="upload-hint">Волонтёрство, хакатоны, клубы, спорт, творчество.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Функция выхода из системы
+        function logout() {
+            // Полностью очищаем sessionStorage
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+
+        // Локальное отображение выбранных файлов
+        const fileInput = document.getElementById('portfolioFiles');
+        const fileList = document.getElementById('fileList');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+
+        fileInput.addEventListener('change', () => {
+            const files = Array.from(fileInput.files || []);
+            if (!files.length) {
+                fileList.innerHTML = '<li class="file-item">Файлы ещё не выбраны</li>';
+                uploadStatus.textContent = 'Файлы ещё не выбраны';
+                return;
+            }
+
+            fileList.innerHTML = '';
+            files.forEach((file, index) => {
+                const li = document.createElement('li');
+                li.className = 'file-item';
+
+                const header = document.createElement('div');
+                header.className = 'file-header';
+
+                const name = document.createElement('div');
+                name.className = 'file-name';
+                name.textContent = file.name;
+
+                const meta = document.createElement('div');
+                meta.className = 'file-meta';
+                const sizeKb = Math.max(1, Math.round(file.size / 1024));
+                meta.textContent = `${sizeKb} КБ • ${file.type || 'тип не определён'}`;
+
+                header.appendChild(name);
+                header.appendChild(meta);
+                li.appendChild(header);
+
+                const desc = document.createElement('textarea');
+                desc.className = 'file-desc';
+                desc.placeholder = 'Добавьте описание файла (цель, содержание, ссылка и т.д.)';
+                desc.name = `file-desc-${index}`;
+                li.appendChild(desc);
+
+                fileList.appendChild(li);
+            });
+            uploadStatus.textContent = `${files.length} файл(ов) выбрано`;
+        });
+
+        uploadBtn.addEventListener('click', () => {
+            const files = Array.from(fileInput.files || []);
+            if (!files.length) {
+                uploadStatus.textContent = 'Сначала выберите файлы';
+                return;
+            }
+
+            // Собираем данные описаний (пока без отправки на сервер)
+            const descriptions = Array.from(document.querySelectorAll('.file-desc')).map((el) => el.value.trim());
+            uploadStatus.textContent = `Готово к отправке: ${files.length} файл(ов) с описанием. (Отправка не подключена)`;
+            console.log('Выбранные файлы:', files);
+            console.log('Описания:', descriptions);
+        });
+    </script>
+</body>
+</html>

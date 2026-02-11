@@ -1,0 +1,29 @@
+[
+  {
+    "studentId": 2,
+    "code": "13371488",
+    "email": "leintander2@gmail.com",
+    "password": "клоун228",
+    "createdAt": "2026-01-21T15:35:40.078Z",
+    "fullName": "Иванов Cергей Сергеевич",
+    "access": "ADMIN"
+  },
+  {
+    "studentId": 3,
+    "code": "48392751",
+    "email": "user@example.com",
+    "password": "гений123",
+    "createdAt": "2026-01-21T15:47:10.622Z",
+    "fullName": "Асауляк Александр Русланович",
+    "access": "STUDENT"
+  },
+  {
+    "studentId": 1,
+    "code": "14881488",
+    "email": "daniil.fedorenko.07@mail.ru",
+    "password": "хуесос228",
+    "createdAt": "2026-01-21T15:49:41.153Z",
+    "fullName": "Федоренко Даниил Олегович",
+    "access": "ADMIN"
+  }
+]

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание преподавателя - Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="css/pr-style.css">
+</head>
+<body>
+    <div id="secretImage"></div>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="school-header">
+        <span>Рыбницкий филиал ГОУ "ПГУ им. Т.Г.Шевченко"</span>
+        <div style="display: flex; align-items: center;">
+            <div class="nav-tabs">
+                <a href="pr-main.html" class="nav-tab active">Расписание занятий</a>
+                <a href="pr-attendance.html" class="nav-tab">Посещаемость</a>
+                <a href="pr-planning.html" class="nav-tab">Планирование</a>
+            </div>
+            <button class="logout-button" onclick="logout()" style="margin-left: 30px;">Выйти</button>
+        </div>
+    </div>
+
+    <div class="diary-container">
+        
+        <!-- Навигация по неделям -->
+                <div class="week-navigation">
+            <a class="week-arrow" href="#" onclick="changeWeek(-1); return false;">‹</a>
+            <span class="week-title" id="weekTitle">текущая неделя</span>
+            <a class="week-arrow" href="#" onclick="changeWeek(1); return false;">›</a>
+            
+            <!-- Кнопка календаря и input для выбора даты -->
+            <div class="calendar-container">
+                <button id="calendarButton" class="calendar-button" title="Выбрать дату">
+                    📅
+                </button>
+                <input type="date" id="weekPicker" class="week-picker" style="display: none;">
+            </div>
+        </div>
+        
+        <!-- Понедельник -->
+        <h4 class="day-title" data-day="0">Понедельник, 27.10</h4>
+        <ul class="pairs-list">
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">1</span>
+                    <span class="pair-time-range">8:00-9:30</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Логика и теория алгоритмов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лекция</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="0">Тема занятия: Введение в логику</div>
+                </div>
+            </li>
+            
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">3</span>
+                    <span class="pair-time-range">11:25-12:55</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Методы и алгоритмы теории графов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лекция</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 25А</span>
+                    </div>
+                    <div class="topic" data-topic-index="1">Тема занятия: Основы теории графов</div>
+                </div>
+            </li>
+        </ul>
+        
+        <!-- Среда -->
+        <h4 class="day-title" data-day="2">Среда, 29.10</h4>
+        <ul class="pairs-list">
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">1</span>
+                    <span class="pair-time-range">8:00-9:30</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Логика и теория алгоритмов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Практика</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 25А</span>
+                    </div>
+                    <div class="topic" data-topic-index="2">Тема занятия: Практические задачи по логике</div>
+                </div>
+            </li>
+            
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">2</span>
+                    <span class="pair-time-range">9:40-11:10</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Логика и теория алгоритмов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Практика</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="3">Тема занятия: Решение алгоритмических задач</div>
+                </div>
+            </li>
+            
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">3</span>
+                    <span class="pair-time-range">11:25-12:55</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Введение в профессиональную деятельность</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лекция/Практика</span>
+                        <span class="pair-room">1 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="4">Тема занятия: Основы программной инженерии</div>
+                </div>
+            </li>
+        </ul>
+        
+        <!-- Четверг -->
+        <h4 class="day-title" data-day="3">Четверг, 30.10</h4>
+        <ul class="pairs-list">
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">1</span>
+                    <span class="pair-time-range">8:00-9:30</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Методы и алгоритмы теории графов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лабораторная работа</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="5">Тема занятия: Реализация алгоритмов на графах</div>
+                </div>
+            </li>
+            
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">2</span>
+                    <span class="pair-time-range">9:40-11:10</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Методы и алгоритмы теории графов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лабораторная работа</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="6">Тема занятия: Поиск в глубину и ширину</div>
+                </div>
+            </li>
+        </ul>
+        
+        <!-- Пятница -->
+        <h4 class="day-title" data-day="4">Пятница, 31.10</h4>
+        <ul class="pairs-list">
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">1</span>
+                    <span class="pair-time-range">8:00-9:30</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Методы и алгоритмы теории графов</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лабораторная работа</span>
+                        <span class="pair-room">2 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="7">Тема занятия: Минимальные остовные деревья</div>
+                </div>
+            </li>
+            
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">2</span>
+                    <span class="pair-time-range">9:40-11:10</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Информатика</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лекция</span>
+                        <span class="pair-room">1 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="8">Тема занятия: Основы информатики</div>
+                </div>
+            </li>
+            
+            <li class="pair-item">
+                <div class="pair-time">
+                    <span class="pair-number">3</span>
+                    <span class="pair-time-range">11:25-12:55</span>
+                </div>
+                <div class="pair-info">
+                    <div class="subject-name">Информатика</div>
+                    <div class="pair-details">
+                        <span class="pair-type">Лабораторная работа</span>
+                        <span class="pair-room">1 курс ПИ • Аудитория: 26А</span>
+                    </div>
+                    <div class="topic" data-topic-index="9">Тема занятия: Работа с офисными приложениями</div>
+                </div>
+            </li>
+        </ul>
+        
+    </div>
+    
+    <script src="js/pr-main.js"></script>
+</body>
+</html>

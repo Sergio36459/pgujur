@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Посещаемость - Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .header {
+            background-color: white;
+            padding: 15px 40px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: url('img/logo.png') center no-repeat;
+            background-size: 80% 80%;
+            border-radius: 4px;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .school-header {
+            background-color: white;
+            padding: 10px 40px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 30px;
+            margin-left: 20px;
+        }
+
+        .nav-tab {
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 0;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            color: #3498db;
+        }
+
+        .nav-tab.active {
+            color: #3498db;
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #3498db;
+        }
+
+        .logout-button {
+            background: linear-gradient(135deg, #3498db 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .container {
+            display: flex;
+            margin: 20px;
+            gap: 20px;
+            height: calc(100vh - 180px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .group-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .group-item:hover {
+            background: #e9ecef;
+            border-left-color: #3498db;
+        }
+
+        .group-item.active {
+            background: #3498db;
+            color: white;
+            border-left-color: #2980b9;
+        }
+
+        .content {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: auto;
+        }
+
+        .content h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .attendance-table th {
+            background: #855CF8;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .attendance-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .attendance-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+            background: #f8f9fa;
+        }
+
+        .attendance-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .attendance-table tr:hover {
+            background: #e9ecef;
+        }
+
+        .status-present {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .status-absent {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .status-late {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        /* Мобильная адаптация */
+        @media screen and (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+                margin: 10px;
+            }
+
+            .sidebar {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+
+            .school-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+                margin-left: 0;
+            }
+
+            .attendance-table {
+                font-size: 12px;
+            }
+
+            .attendance-table th,
+            .attendance-table td {
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="school-header">
+        <span>Рыбницкий филиал ГОУ "ПГУ им. Т.Г.Шевченко"</span>
+        <div style="display: flex; align-items: center;">
+            <div class="nav-tabs">
+                <a href="pr-main.html" class="nav-tab">Расписание занятий</a>
+                <a href="pr-attendance.html" class="nav-tab active">Посещаемость</a>
+                <a href="pr-planning.html" class="nav-tab">Планирование</a>
+            </div>
+            <button class="logout-button" onclick="logout()" style="margin-left: 30px;">Выйти</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3>Посещаемость</h3>
+            <div class="group-item active" onclick="selectGroup('1 курс ПИ Информатика')">1 курс ПИ Информатика</div>
+            <div class="group-item" onclick="selectGroup('1 курс ПИ Введение в проф. деятельность')">1 курс ПИ Введение в проф. деятельность</div>
+            <div class="group-item" onclick="selectGroup('2 курс ПИ Методы и алгоритмы теории графов')">2 курс ПИ Методы и алгоритмы теории графов</div>
+            <div class="group-item" onclick="selectGroup('2 курс ПИ Логика и теория алгоритмов')">2 курс ПИ Логика и теория алгоритмов</div>
+        </div>
+
+        <div class="content">
+            <h2 id="groupTitle">Посещаемость - 1 курс ПИ Информатика</h2>
+            <table class="attendance-table" id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Студент</th>
+                        <th>1</th>
+                        <th>2</th>
+                        <th>3</th>
+                        <th>4</th>
+                        <th>5</th>
+                        <th>6</th>
+                        <th>7</th>
+                        <th>8</th>
+                        <th>9</th>
+                        <th>10</th>
+                        <th>11</th>
+                        <th>12</th>
+                        <th>13</th>
+                        <th>14</th>
+                        <th>15</th>
+                        <th>16</th>
+                        <th>17</th>
+                        <th>18</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Данные будут загружены через JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Данные посещаемости для разных групп
+        const attendanceData = {
+            '1 курс ПИ Информатика': [
+                { name: 'Асауляк Александр', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✗', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Безруков Григорий', attendance: ['✓', '✓', '✗', '✓', '✓', '✓', '✓', '✓', '✗', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Иванов Сергей', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Карпаненко Егор', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Миронов Артем', attendance: ['✓', '✗', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✗', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Чебан Даниил', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Черкис Ксения', attendance: ['✓', '✓', '✓', '✗', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Федоренко Даниил', attendance: ['✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗', '✗'] }                
+            ],
+            '1 курс ПИ Введение в проф. деятельность': [
+                { name: 'Алексеев Алексей', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Васильева Ольга', attendance: ['✓', '✗', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Григорьев Игорь', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Данилова Светлана', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Егоров Сергей', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] }
+            ],
+            '2 курс ПИ Методы и алгоритмы теории графов': [
+                { name: 'Жуков Николай', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Зайцева Татьяна', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Ильин Владимир', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] }
+            ],
+            '2 курс ПИ Логика и теория алгоритмов': [
+                { name: 'Королёва Ольга', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] },
+                { name: 'Шевцова Алина', attendance: ['✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓', '✓'] }
+            ]
+        };
+
+        function selectGroup(group) {
+            // Обновляем активный элемент меню
+            document.querySelectorAll('.group-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Обновляем заголовок
+            document.getElementById('groupTitle').textContent = `Посещаемость - ${group}`;
+
+            // Загружаем данные таблицы
+            loadAttendanceData(group);
+        }
+
+        function loadAttendanceData(group) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            const data = attendanceData[group] || [];
+
+            data.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // Имя студента
+                const nameCell = document.createElement('td');
+                nameCell.textContent = student.name;
+                row.appendChild(nameCell);
+
+                // Посещаемость
+                student.attendance.forEach(status => {
+                    const cell = document.createElement('td');
+                    cell.textContent = status;
+                    
+                    if (status === '✓') {
+                        cell.classList.add('status-present');
+                    } else if (status === '✗') {
+                        cell.classList.add('status-absent');
+                    } else if (status === 'О') {
+                        cell.classList.add('status-late');
+                    }
+                    
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+
+        // Загружаем данные при старте страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAttendanceData('1 курс ПИ Информатика');
+        });
+    </script>
+</body>
+</html>

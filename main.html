@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дневник - Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles_for_main.css">
+</head>
+<body>
+    <div id="secretImage"></div>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="school-header">
+        <span>Рыбницкий филиал ГОУ "ПГУ им. Т.Г.Шевченко"</span>
+        <div style="display: flex; align-items: center;">
+            <div class="nav-tabs">
+                <a href="main.html" class="nav-tab active">Расписание занятий</a>
+                <a href="progress.html" class="nav-tab">Успеваемость</a>
+                <a href="attendance.html" class="nav-tab">Посещаемость</a>
+                <a href="portfolio.html" class="nav-tab">Портфолио</a>
+                <a href="planning.html" class="nav-tab">Планирование</a>
+                <a href="analytics.html" class="nav-tab">Аналитика</a>
+            </div>
+            <button class="logout-button" onclick="logout()" style="margin-left: 30px;">Выйти</button>
+        </div>
+    </div>
+
+    <div class="diary-container">
+        <!-- Навигация по неделям -->
+        <div class="week-navigation">
+            <a class="week-arrow" href="#" onclick="changeWeek(-1); return false;">‹</a>
+            <span class="week-title" id="weekTitle">текущая неделя</span>
+            <a class="week-arrow" href="#" onclick="changeWeek(1); return false;">›</a>
+            
+            <!-- Кнопка календаря и input для выбора даты -->
+            <div class="calendar-container">
+                <button id="calendarButton" class="calendar-button" title="Выбрать дату">
+                    📅
+                </button>
+                <input type="date" id="weekPicker" class="week-picker" style="display: none;">
+            </div>
+        </div>
+        
+        <!-- Расписание будет загружено динамически из JSON -->
+    </div>
+    
+    <script src="js/scripts_for_main.js"></script>
+</body>
+</html>

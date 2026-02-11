@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Добавьте эти стили в существующий CSS */
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+            padding: 10px;
+            background: #ffeaea;
+            border-radius: 6px;
+            border: 1px solid #ffcccc;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+            padding: 10px;
+            background: #eaffea;
+            border-radius: 6px;
+            border: 1px solid #ccffcc;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+            color: #3498db;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-input.error {
+            border-color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <!-- Остальной HTML код остается без изменений -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-button" onclick="showSection('main')">Главная</button>
+        <button class="nav-button" onclick="showSection('parents')">Преподавателям</button>
+        <button class="nav-button" onclick="showSection('teachers')">Студентам</button>
+    </div>
+
+    <div class="info-card" id="infoCard">
+        <div>
+            <div class="info-illustration">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                    <ellipse cx="60" cy="100" rx="50" ry="10" fill="#E8F4FD"/>
+                    <rect x="30" y="40" width="60" height="70" rx="8" fill="#2C3E8C"/>
+                    <circle cx="60" cy="30" r="12" fill="white"/>
+                    <rect x="45" y="38" width="30" height="3" fill="white"/>
+                    <rect x="40" y="55" width="40" height="2" fill="#5A7BC7"/>
+                    <rect x="40" y="62" width="35" height="2" fill="#5A7BC7"/>
+                    <rect x="40" y="69" width="38" height="2" fill="#5A7BC7"/>
+                    <circle cx="25" cy="70" r="15" fill="#FF6B6B"/>
+                    <path d="M25 65 L25 75 M20 70 L30 70" stroke="white" stroke-width="2"/>
+                </svg>
+            </div>
+            <div class="info-content">
+                <h3 class="info-title" id="infoTitle">Инструкция по работе с дневником для Преподавателей</h3>
+                <p class="info-text" id="infoText">
+                    Электронный классный журнал для школы — это новейшая система учета успеваемости для школ и других учебных заведений. Прекрасный инструмент для администрации и учителей, который облегчает их каждодневную бумажную рутину, а электронный дневник школьника удобный помощник для родителей, чтобы контролировать успехи своего ребенка в учебе и быть на связи со школой. 
+                </p>
+                <a href="#" class="info-link">Скачать инструкцию</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h2 class="login-title">Вход в систему</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Логин</label>
+                    <input type="text" class="form-input" id="username" placeholder="Введите логин" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="password" placeholder="Введите пароль" required>
+                </div>
+
+                <!-- ДОБАВЛЕНЫ СООБЩЕНИЯ ОБ ОШИБКЕ И УСПЕХЕ -->
+                <div class="error-message" id="errorMessage">
+                    Неверный логин или пароль
+                </div>
+
+                <div class="success-message" id="successMessage">
+                    Вход выполнен успешно!
+                </div>
+
+                <button type="submit" class="login-button">Войти</button>
+
+                <div class="login-footer">
+                    <a href="registration.html">Регистрация</a>
+                    <a href="forgot-password.html">Забыли пароль?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Добавьте этот JavaScript в конец файла, перед закрывающим тегом </body>
+        
+        // Переопределяем обработку формы входа
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Создаем элементы для загрузки, если их нет
+            let loadingElement = document.getElementById('loading');
+            if (!loadingElement) {
+                loadingElement = document.createElement('div');
+                loadingElement.id = 'loading';
+                loadingElement.className = 'loading';
+                loadingElement.innerHTML = '<div class="spinner"></div> Вход в систему...';
+                loginForm.insertBefore(loadingElement, loginForm.querySelector('.login-footer'));
+            }
+            
+            // Функция показа ошибки
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                usernameInput.classList.add('error');
+                passwordInput.classList.add('error');
+            }
+            
+            // Функция показа успеха
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+                usernameInput.classList.remove('error');
+                passwordInput.classList.remove('error');
+            }
+            
+            // Функция скрытия сообщений
+            function hideMessages() {
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+                usernameInput.classList.remove('error');
+                passwordInput.classList.remove('error');
+            }
+            
+            // Функция показа загрузки
+            function showLoading() {
+                loadingElement.style.display = 'block';
+                loginForm.querySelector('.login-button').disabled = true;
+                loginForm.querySelector('.login-button').textContent = 'Вход...';
+            }
+            
+            // Функция скрытия загрузки
+            function hideLoading() {
+                loadingElement.style.display = 'none';
+                loginForm.querySelector('.login-button').disabled = false;
+                loginForm.querySelector('.login-button').textContent = 'Войти';
+            }
+            
+            // Функция входа в систему
+            async function login(email, password) {
+                try {
+                    const response = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email: email, password: password })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Сохраняем данные пользователя
+                        localStorage.setItem('user', JSON.stringify(data.student));
+                        sessionStorage.setItem('currentUser', JSON.stringify(data.student));
+                        
+                        showSuccess('Вход выполнен успешно! Перенаправляем...');
+                        
+                        // Перенаправляем на страницу расписания через 1.5 секунды
+                        setTimeout(() => {
+                            window.location.href = 'main.html';
+                        }, 1500);
+                        
+                        return true;
+                    } else {
+                        showError(data.error || 'Неверный email или пароль');
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('Ошибка при входе:', error);
+                    showError('Ошибка соединения с сервером');
+                    return false;
+                }
+            }
+            
+            // Обработка отправки формы
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const email = usernameInput.value.trim();
+                const password = passwordInput.value;
+                
+                // Валидация
+                if (!email || !password) {
+                    showError('Введите email и пароль');
+                    return;
+                }
+                
+                hideMessages();
+                showLoading();
+                
+                // Выполняем вход
+                await login(email, password);
+                
+                hideLoading();
+            });
+            
+            // Обработка изменений в полях ввода
+            usernameInput.addEventListener('input', hideMessages);
+            passwordInput.addEventListener('input', hideMessages);
+            
+            // Обработка нажатия Enter
+            usernameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    passwordInput.focus();
+                }
+            });
+            
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginForm.dispatchEvent(new Event('submit'));
+                }
+            });
+            
+            // Проверка сохраненной сессии
+            const savedUser = localStorage.getItem('user');
+            if (savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    if (user.email) {
+                        usernameInput.value = user.email;
+                    }
+                } catch (e) {
+                    localStorage.removeItem('user');
+                }
+            }
+            
+            // Фокус на поле ввода
+            setTimeout(() => {
+                if (!usernameInput.value) {
+                    usernameInput.focus();
+                } else {
+                    passwordInput.focus();
+                }
+            }, 300);
+        });
+    </script>
+    <script src="js/main.js"></script>
+</body>
+</html>

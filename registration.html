@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Образовательная платформа - Регистрация</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .registration-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 50px 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .platform-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .registration-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-input.error {
+            border-color: #e74c3c;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #3498db;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .register-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .register-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .register-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .demo-codes {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .demo-codes h4 {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .demo-codes ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .demo-codes li {
+            font-size: 13px;
+            color: #666;
+            padding: 3px 0;
+            font-family: monospace;
+            border-bottom: 1px solid #eee;
+        }
+
+        .demo-codes li:last-child {
+            border-bottom: none;
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .auth-link {
+            color: #3498db;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .auth-link:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: #eee;
+            margin: 30px 0;
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                font-size: 14px;
+            }
+            
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .header-content {
+                gap: 10px;
+            }
+            
+            .header-title h1 {
+                font-size: 16px;
+            }
+            
+            .header-title p {
+                font-size: 12px;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .registration-container {
+                padding: 30px 20px;
+                margin: 0 10px;
+            }
+            
+            .platform-title {
+                font-size: 20px;
+            }
+            
+            .registration-title {
+                font-size: 18px;
+            }
+            
+            .form-input {
+                padding: 12px 14px;
+            }
+            
+            .register-button {
+                padding: 14px;
+            }
+            
+            .auth-links {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">ПГУ</div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>Приднестровский государственный университет</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="registration-container">
+            <h1 class="platform-title">Образовательная платформа ПГУ</h1>
+            <h2 class="registration-title">Регистрация</h2>
+            
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label class="form-label">Введите пригласительный код</label>
+                    <input type="text" class="form-input" id="inviteCode" 
+                           placeholder="Например, 14881488" required maxlength="8">
+                    <div class="error-message" id="errorMessage">
+                        Неверный пригласительный код
+                    </div>
+                    <div class="success-message" id="successMessage">
+                        Код подтвержден! Перенаправляем...
+                    </div>
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        Проверка кода...
+                    </div>
+                </div>
+
+                <button type="submit" class="register-button" id="registerButton">
+                    Проверить код и продолжить
+                </button>
+            </form>
+
+            <div class="demo-codes">
+                <h4>Примеры кодов для тестирования:</h4>
+                <ul>
+                    <li>14881488 - Администратор (Даниил Федоренко)</li>
+                    <li>13371488 - Администратор (Иванов Сергей)</li>
+                    <li>38196425 - Староста (Даниил Чебан)</li>
+                    <li>48392751 - Студент (Александр Асауляк)</li>
+                </ul>
+            </div>
+
+            <p class="info-text">Вы можете получить пригласительный код у администратора факультета.</p>
+
+            <div class="divider"></div>
+
+            <div class="auth-links">
+                <a href="index.html" class="auth-link">← Уже есть аккаунт</a>
+                <a href="forgot-password.html" class="auth-link">Забыли пароль?</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const registrationForm = document.getElementById('registrationForm');
+        const inviteCodeInput = document.getElementById('inviteCode');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const loading = document.getElementById('loading');
+        const registerButton = document.getElementById('registerButton');
+        const demoCodes = document.querySelector('.demo-codes');
+
+        // Показать ошибку
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+            inviteCodeInput.classList.add('error');
+        }
+
+        // Показать успех
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+            inviteCodeInput.classList.remove('error');
+        }
+
+        // Скрыть все сообщения
+        function hideMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            inviteCodeInput.classList.remove('error');
+        }
+
+        // Показать загрузку
+        function showLoading() {
+            loading.style.display = 'block';
+            registerButton.disabled = true;
+            registerButton.textContent = 'Проверка...';
+        }
+
+        // Скрыть загрузку
+        function hideLoading() {
+            loading.style.display = 'none';
+            registerButton.disabled = false;
+            registerButton.textContent = 'Проверить код и продолжить';
+        }
+
+        // Проверка кода через API
+        async function checkInviteCode(code) {
+            try {
+                const response = await fetch('/api/check-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Код правильный, сохраняем данные студента
+                    localStorage.setItem('pendingRegistration', JSON.stringify({
+                        student: data.student,
+                        code: code,
+                        timestamp: Date.now()
+                    }));
+
+                    // Показываем успех
+                    showSuccess(`Добро пожаловать, ${data.student.name}! Перенаправляем...`);
+
+                    // Через 1.5 секунды переходим на страницу создания аккаунта
+                    setTimeout(() => {
+                        window.location.href = 'create-account.html';
+                    }, 1500);
+
+                    return true;
+                } else {
+                    // Неверный код
+                    showError(data.error || 'Неверный пригласительный код');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Ошибка при проверке кода:', error);
+                showError('Ошибка соединения с сервером');
+                return false;
+            }
+        }
+
+        // Валидация кода
+        function validateCode(code) {
+            if (!code) {
+                showError('Пожалуйста, введите пригласительный код');
+                return false;
+            }
+
+            if (!/^\d{8}$/.test(code)) {
+                showError('Код должен состоять из 8 цифр');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Обработка отправки формы
+        registrationForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const code = inviteCodeInput.value.trim();
+            
+            // Валидация
+            if (!validateCode(code)) {
+                return;
+            }
+
+            hideMessages();
+            showLoading();
+
+            // Проверяем код через API
+            await checkInviteCode(code);
+            
+            hideLoading();
+        });
+
+        // Обработка изменений в поле ввода
+        inviteCodeInput.addEventListener('input', function() {
+            // Очищаем от нецифровых символов
+            this.value = this.value.replace(/\D/g, '');
+            
+            // Ограничиваем до 8 цифр
+            if (this.value.length > 8) {
+                this.value = this.value.substring(0, 8);
+            }
+            
+            hideMessages();
+        });
+
+        // Обработка нажатия Enter
+        inviteCodeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                registrationForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Проверка сервера при загрузке страницы
+        window.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/_status');
+                const data = await response.json();
+                console.log('✅ Сервер работает:', data);
+                
+                // Проверяем, есть ли незавершенная регистрация
+                const pending = localStorage.getItem('pendingRegistration');
+                if (pending) {
+                    try {
+                        const regData = JSON.parse(pending);
+                        const timeDiff = Date.now() - regData.timestamp;
+                        
+                        // Если прошло меньше 30 минут, показываем сообщение
+                        if (timeDiff < 30 * 60 * 1000) {
+                            inviteCodeInput.value = regData.code;
+                            showSuccess(`У вас есть незавершенная регистрация для ${regData.student.name}. Продолжите создание аккаунта.`);
+                        } else {
+                            // Удаляем старые данные
+                            localStorage.removeItem('pendingRegistration');
+                        }
+                    } catch (e) {
+                        localStorage.removeItem('pendingRegistration');
+                    }
+                }
+            } catch (error) {
+                console.warn('⚠️ Не удалось проверить статус сервера');
+            }
+        });
+
+        // Фокус на поле ввода при загрузке
+        setTimeout(() => {
+            inviteCodeInput.focus();
+        }, 300);
+    </script>
+</body>
+</html>

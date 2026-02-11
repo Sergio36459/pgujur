@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналитика - Образовательная платформа ПГУ</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="css/together_styles.css">
+    <style>
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card.clickable {
+            cursor: pointer;
+        }
+
+        .stat-card.clickable:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .stat-card.clickable::after {
+            content: '👁️';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card.clickable:hover::after {
+            opacity: 0.5;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--card-color-1), var(--card-color-2));
+        }
+
+        .stat-card.blue::before {
+            --card-color-1: #3498db;
+            --card-color-2: #2ecc71;
+        }
+
+        .stat-card.green::before {
+            --card-color-1: #2ecc71;
+            --card-color-2: #27ae60;
+        }
+
+        .stat-card.orange::before {
+            --card-color-1: #f39c12;
+            --card-color-2: #e67e22;
+        }
+
+        .stat-card.purple::before {
+            --card-color-1: #9b59b6;
+            --card-color-2: #8e44ad;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card.blue .stat-icon {
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+
+        .stat-card.green .stat-icon {
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+
+        .stat-card.orange .stat-icon {
+            background: rgba(243, 156, 18, 0.1);
+            color: #f39c12;
+        }
+
+        .stat-card.purple .stat-icon {
+            background: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-change.positive {
+            color: #2ecc71;
+        }
+
+        .stat-change.negative {
+            color: #e74c3c;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .chart-filter {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chart-filter:hover {
+            border-color: #3498db;
+        }
+
+        .chart-canvas {
+            width: 100% !important;
+            height: 300px !important;
+            max-height: 300px !important;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .progress-item {
+            margin-bottom: 24px;
+        }
+
+        .progress-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .progress-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.6s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .ranking-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .ranking-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .ranking-medal {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #cd7f32, #b8732d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 12px rgba(205, 127, 50, 0.3);
+        }
+
+        .ranking-info h3 {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .ranking-position {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .ranking-list {
+            list-style: none;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-name {
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ranking-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .ranking-score {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        /* Детали оценок */
+        .grade-details {
+            list-style: none;
+        }
+
+        .grade-detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+        }
+
+        .grade-detail-item:hover {
+            background: #e9ecef;
+            transform: translateX(4px);
+        }
+
+        .grade-detail-left {
+            flex: 1;
+        }
+
+        .grade-detail-subject {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .grade-detail-info {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .grade-detail-score {
+            font-size: 20px;
+            font-weight: 700;
+            color: #3498db;
+        }
+
+        /* Детали посещаемости */
+        .attendance-details {
+            list-style: none;
+        }
+
+        .attendance-detail-item {
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+        }
+
+        .attendance-detail-item:hover {
+            background: #e9ecef;
+        }
+
+        .attendance-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .attendance-detail-subject {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .attendance-detail-percent {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2ecc71;
+        }
+
+        .attendance-bar {
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .attendance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        /* Списки */
+        .full-ranking-list {
+            list-style: none;
+        }
+
+        .full-ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+        }
+
+        .full-ranking-item:hover {
+            background: #e9ecef;
+            transform: translateX(4px);
+        }
+
+        .full-ranking-item.current {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border: 2px solid #3498db;
+        }
+
+        .tasks-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:hover {
+            background: #e9ecef;
+        }
+
+        .task-item.completed {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .task-item.overdue {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid #ddd;
+            flex-shrink: 0;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .task-item.completed .task-checkbox {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media screen and (max-width: 768px) {
+            .header {
+                padding: 10px 15px;
+            }
+
+            .logo {
+                width: 32px;
+                height: 32px;
+            }
+
+            .header-title h1 {
+                font-size: 15px;
+            }
+
+            .header-title p {
+                font-size: 11px;
+            }
+
+            .school-header {
+                padding: 45px 15px 10px 15px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .school-header > span {
+                font-size: 12px;
+                padding-right: 80px;
+            }
+
+            .nav-tabs {
+                gap: 20px;
+                margin-left: 0;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 5px;
+            }
+
+            .nav-tabs::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-tab {
+                font-size: 13px;
+                flex-shrink: 0;
+            }
+
+            .logout-button {
+                position: fixed !important;
+                top: 12px !important;
+                right: 15px !important;
+                padding: 6px 12px !important;
+                font-size: 11px !important;
+                z-index: 1000;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            }
+
+            .container {
+                padding: 0 10px;
+                margin: 10px auto;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .chart-card {
+                padding: 15px;
+            }
+
+            .chart-title {
+                font-size: 16px;
+            }
+
+            .chart-canvas {
+                height: 250px !important;
+            }
+
+            .modal-content {
+                max-height: 90vh;
+            }
+
+            .modal-header, .modal-body {
+                padding: 16px;
+            }
+
+            .modal-title {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo"></div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>ПГУ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="school-header">
+        <span>Рыбницкий филиал ГОУ "ПГУ им. Т.Г.Шевченко"</span>
+        <div style="display: flex; align-items: center;">
+            <div class="nav-tabs">
+                <a href="main.html" class="nav-tab">Расписание</a>
+                <a href="progress.html" class="nav-tab">Успеваемость</a>
+                <a href="attendance.html" class="nav-tab">Посещаемость</a>
+                <a href="portfolio.html" class="nav-tab">Портфолио</a>
+                <a href="planning.html" class="nav-tab">Планирование</a>
+                <a href="analytics.html" class="nav-tab active">Аналитика</a>
+            </div>
+            <button class="logout-button" onclick="logout()" style="margin-left: 30px;">Выйти</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">📊 Аналитика успеваемости</h1>
+            <p class="page-subtitle">Иванов Сергей Сергеевич • I курс ПИ • I семестр 2024/2025</p>
+        </div>
+
+        <!-- Карточки статистики -->
+        <div class="stats-grid">
+            <div class="stat-card blue clickable" onclick="openGradeModal()">
+                <div class="stat-icon">📈</div>
+                <div class="stat-label">Средний балл</div>
+                <div class="stat-value">4.8</div>
+                <div class="stat-change positive">
+                    ↑ +0.3 с прошлого месяца
+                </div>
+            </div>
+
+            <div class="stat-card green clickable" onclick="openAttendanceModal()">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Посещаемость</div>
+                <div class="stat-value">99%</div>
+                <div class="stat-change positive">
+                    ↑ +2% с прошлого месяца
+                </div>
+            </div>
+
+            <div class="stat-card orange clickable" onclick="openTasksModal()">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-label">Выполнено задач</div>
+                <div class="stat-value">28/32</div>
+                <div class="stat-change negative">
+                    ↓ 4 задачи просрочены
+                </div>
+            </div>
+
+            <div class="stat-card purple clickable" onclick="openRankingModal()">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-label">Рейтинг в группе</div>
+                <div class="stat-value">3/13</div>
+                <div class="stat-change positive">
+                    ↑ +1 позиция
+                </div>
+            </div>
+        </div>
+
+        <!-- Графики -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Динамика среднего балла</h3>
+                    <select class="chart-filter" id="gradeFilter" onchange="updateGradeChart()">
+                        <option value="semester">Семестр</option>
+                        <option value="month">Месяц</option>
+                        <option value="week">Неделя</option>
+                    </select>
+                </div>
+                <canvas id="gradeChart" class="chart-canvas"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Посещаемость по месяцам</h3>
+                    <select class="chart-filter" id="attendanceFilter" onchange="updateAttendanceChart()">
+                        <option value="2024-2025">2024/2025</option>
+                        <option value="2023-2024">2023/2024</option>
+                    </select>
+                </div>
+                <canvas id="attendanceChart" class="chart-canvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Прогресс по предметам -->
+        <div class="progress-section">
+            <h3 class="chart-title" style="margin-bottom: 20px;">Успеваемость по предметам</h3>
+            
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span class="progress-label">Высшая математика</span>
+                    <span class="progress-value">4.8</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 96%"></div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span class="progress-label">Программирование</span>
+                    <span class="progress-value">4.8</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 96%"></div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span class="progress-label">Информатика</span>
+                    <span class="progress-value">4.6</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 92%"></div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span class="progress-label">ОРГ</span>
+                    <span class="progress-value">4.9</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 98%"></div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span class="progress-label">Иностранный язык</span>
+                    <span class="progress-value">5.0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Рейтинг группы -->
+        <div class="ranking-card">
+            <div class="ranking-header">
+                <div class="ranking-medal">🥉</div>
+                <div class="ranking-info">
+                    <h3>Ваша позиция в рейтинге группы</h3>
+                    <div class="ranking-position">3 место из 13</div>
+                </div>
+            </div>
+
+            <ul class="ranking-list">
+                <li class="ranking-item">
+                    <div class="ranking-name">
+                        <span class="ranking-number" style="background: #f39c12; color: white;">1</span>
+                        Карпаненко Егор
+                    </div>
+                    <span class="ranking-score">5.0</span>
+                </li>
+                <li class="ranking-item">
+                    <div class="ranking-name">
+                        <span class="ranking-number" style="background: #95a5a6; color: white;">2</span>
+                        Чебан Даниил
+                    </div>
+                    <span class="ranking-score">4.9</span>
+                </li>
+                <li class="ranking-item" style="background: #f7fbff;">
+                    <div class="ranking-name">
+                        <span class="ranking-number" style="background: #cd7f32; color: white;">3</span>
+                        <strong>Иванов Сергей (Вы)</strong>
+                    </div>
+                    <span class="ranking-score">4.8</span>
+                </li>
+                <li class="ranking-item">
+                    <div class="ranking-name">
+                        <span class="ranking-number">4</span>
+                        Черкис Ксения
+                    </div>
+                    <span class="ranking-score">4.4</span>
+                </li>
+                <li class="ranking-item">
+                    <div class="ranking-name">
+                        <span class="ranking-number">5</span>
+                        Миронов Артем
+                    </div>
+                    <span class="ranking-score">4.3</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Модальное окно оценок -->
+    <div class="modal" id="gradeModal" onclick="closeModalOnBackdrop(event, 'gradeModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📈 Детальная успеваемость</h2>
+                <button class="modal-close" onclick="closeModal('gradeModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <ul class="grade-details" id="gradeDetailsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно посещаемости -->
+    <div class="modal" id="attendanceModal" onclick="closeModalOnBackdrop(event, 'attendanceModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">✓ Детальная посещаемость</h2>
+                <button class="modal-close" onclick="closeModal('attendanceModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <ul class="attendance-details" id="attendanceDetailsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно рейтинга -->
+    <div class="modal" id="rankingModal" onclick="closeModalOnBackdrop(event, 'rankingModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">🏆 Полный рейтинг группы</h2>
+                <button class="modal-close" onclick="closeModal('rankingModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <ul class="full-ranking-list" id="fullRankingList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно задач -->
+    <div class="modal" id="tasksModal" onclick="closeModalOnBackdrop(event, 'tasksModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📝 Список задач</h2>
+                <button class="modal-close" onclick="closeModal('tasksModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <ul class="tasks-list" id="tasksList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Данные для графиков
+        const gradeData = {
+            semester: {
+                labels: ['Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+                data: [4.7, 4.6, 4.5, 4.8]
+            },
+            month: {
+                labels: ['Нед 1', 'Нед 2', 'Нед 3', 'Нед 4'],
+                data: [4.6, 4.7, 4.8, 4.9]
+            },
+            week: {
+                labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'],
+                data: [4.7, 4.8, 4.9, 4.8, 4.9]
+            }
+        };
+
+        const attendanceData = {
+            '2024-2025': {
+                labels: ['Сен', 'Окт', 'Ноя', 'Дек'],
+                data: [100, 100, 96, 99]
+            },
+            '2023-2024': {
+                labels: ['Сен', 'Окт', 'Ноя', 'Дек', 'Янв', 'Фев', 'Мар', 'Апр', 'Май'],
+                data: [98, 97, 95, 96, 94, 95, 97, 98, 99]
+            }
+        };
+
+        // Детальные оценки по предметам
+        const gradeDetails = [
+            { subject: 'Высшая математика', score: 4.8, count: 12, latest: 5 },
+            { subject: 'Программирование', score: 4.8, count: 10, latest: 5 },
+            { subject: 'Информатика', score: 4.6, count: 8, latest: 4 },
+            { subject: 'ОРГ', score: 4.9, count: 7, latest: 5 },
+            { subject: 'Иностранный язык', score: 5.0, count: 9, latest: 5 },
+            { subject: 'История России', score: 4.5, count: 6, latest: 4 },
+            { subject: 'Введение в проф. деятельность', score: 4.7, count: 5, latest: 5 },
+            { subject: 'Официальный язык', score: 4.4, count: 8, latest: 4 },
+            { subject: 'Физкультура', score: 5.0, count: 12, latest: 5 }
+        ];
+
+        // Детальная посещаемость по предметам
+        const attendanceDetails = [
+            { subject: 'Высшая математика', percent: 100, attended: 18, total: 18 },
+            { subject: 'Программирование', percent: 100, attended: 16, total: 16 },
+            { subject: 'Информатика', percent: 100, attended: 14, total: 14 },
+            { subject: 'ОРГ', percent: 92, attended: 11, total: 12 },
+            { subject: 'Иностранный язык', percent: 100, attended: 16, total: 16 },
+            { subject: 'История России', percent: 100, attended: 11, total: 11 },
+            { subject: 'Введение в проф. деятельность', percent: 100, attended: 8, total: 8 },
+            { subject: 'Официальный язык', percent: 100, attended: 14, total: 14 },
+            { subject: 'Физкультура', percent: 100, attended: 18, total: 18 }
+        ];
+
+        // Полный рейтинг
+        const fullRanking = [
+            { name: 'Карпаненко Егор', score: 5.0 },
+            { name: 'Чебан Даниил', score: 4.9 },
+            { name: 'Иванов Сергей', score: 4.8, current: true },
+            { name: 'Черкис Ксения', score: 4.4 },
+            { name: 'Миронов Артем', score: 4.3 },
+            { name: 'Асаулюк Александр', score: 4.2 },
+            { name: 'Безруков Григорий', score: 4.0 },
+            { name: 'Жук Валентин', score: 3.9 },
+            { name: 'Чернеей Диана', score: 3.8 },
+            { name: 'Фонарюк Анастасия', score: 3.7 },
+            { name: 'Цуркан Снежана', score: 3.5 },
+            { name: 'Спиридонов Николай', score: 3.4 },
+            { name: 'Федоренко Даниил', score: 2.8 }
+        ];
+
+        // Задачи
+        const tasks = [
+            { title: 'Лабораторная работа №5', subject: 'Программирование', deadline: '25.12.2024', completed: true },
+            { title: 'Домашнее задание по интегралам', subject: 'Высшая математика', deadline: '26.12.2024', completed: true },
+            { title: 'Эссе на тему "Современные технологии"', subject: 'ОРГ', deadline: '27.12.2024', completed: true },
+            { title: 'Презентация проекта', subject: 'Информатика', deadline: '28.12.2024', completed: true },
+            { title: 'Перевод текста', subject: 'Иностранный язык', deadline: '29.12.2024', completed: true },
+            { title: 'Реферат по истории', subject: 'История', deadline: '30.12.2024', completed: true },
+            { title: 'Лабораторная работа №6', subject: 'Программирование', deadline: '02.01.2025', completed: true },
+            { title: 'Задачи по теории вероятностей', subject: 'Высшая математика', deadline: '03.01.2025', completed: true },
+            { title: 'Конспект лекции', subject: 'ОРГ', deadline: '04.01.2025', completed: true },
+            { title: 'Практическая работа Excel', subject: 'Информатика', deadline: '05.01.2025', completed: true },
+            { title: 'Контрольная работа', subject: 'Высшая математика', deadline: '06.01.2025', completed: true },
+            { title: 'Тестирование по грамматике', subject: 'Иностранный язык', deadline: '07.01.2025', completed: true },
+            { title: 'Отчет по лабораторной №7', subject: 'Программирование', deadline: '08.01.2025', completed: true },
+            { title: 'Анализ кейса', subject: 'ОРГ', deadline: '09.01.2025', completed: true },
+            { title: 'Создание базы данных', subject: 'Информатика', deadline: '10.01.2025', completed: true },
+            { title: 'Решение дифференциальных уравнений', subject: 'Высшая математика', deadline: '11.01.2025', completed: true },
+            { title: 'Эссе о культуре', subject: 'Иностранный язык', deadline: '12.01.2025', completed: true },
+            { title: 'Подготовка к экзамену', subject: 'История', deadline: '13.01.2025', completed: true },
+            { title: 'Доклад по теме', subject: 'ОРГ', deadline: '14.01.2025', completed: true },
+            { title: 'Лабораторная работа №8', subject: 'Программирование', deadline: '15.01.2025', completed: true },
+            { title: 'Групповой проект', subject: 'Информатика', deadline: '16.01.2025', completed: true },
+            { title: 'Контрольная по математическому анализу', subject: 'Высшая математика', deadline: '17.01.2025', completed: true },
+            { title: 'Аудирование', subject: 'Иностранный язык', deadline: '18.01.2025', completed: true },
+            { title: 'Финальная презентация', subject: 'ОРГ', deadline: '19.01.2025', completed: true },
+            { title: 'Курсовая работа (1 глава)', subject: 'Программирование', deadline: '20.01.2025', completed: true },
+            { title: 'Тестирование систем', subject: 'Информатика', deadline: '21.01.2025', completed: true },
+            { title: 'Задачи по линейной алгебре', subject: 'Высшая математика', deadline: '22.01.2025', completed: true },
+            { title: 'Диалог на английском', subject: 'Иностранный язык', deadline: '23.01.2025', completed: true },
+            { title: 'Курсовая работа (2 глава)', subject: 'Программирование', deadline: '15.12.2024', completed: false, overdue: true },
+            { title: 'Проект по веб-разработке', subject: 'Информатика', deadline: '18.12.2024', completed: false, overdue: true },
+            { title: 'Реферат по философии', subject: 'ОРГ', deadline: '20.12.2024', completed: false, overdue: true },
+            { title: 'Доклад по квантовой физике', subject: 'Физика', deadline: '21.12.2024', completed: false, overdue: true }
+        ];
+
+        let gradeChart, attendanceChart;
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+
+        // Открыть модальное окно оценок
+        function openGradeModal() {
+            const list = document.getElementById('gradeDetailsList');
+            list.innerHTML = '';
+            
+            gradeDetails.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'grade-detail-item';
+                li.innerHTML = `
+                    <div class="grade-detail-left">
+                        <div class="grade-detail-subject">${item.subject}</div>
+                        <div class="grade-detail-info">${item.count} оценок • Последняя: ${item.latest}</div>
+                    </div>
+                    <div class="grade-detail-score">${item.score}</div>
+                `;
+                list.appendChild(li);
+            });
+            
+            document.getElementById('gradeModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Открыть модальное окно посещаемости
+        function openAttendanceModal() {
+            const list = document.getElementById('attendanceDetailsList');
+            list.innerHTML = '';
+            
+            attendanceDetails.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'attendance-detail-item';
+                li.innerHTML = `
+                    <div class="attendance-detail-header">
+                        <div class="attendance-detail-subject">${item.subject}</div>
+                        <div class="attendance-detail-percent">${item.percent}%</div>
+                    </div>
+                    <div class="attendance-bar">
+                        <div class="attendance-fill" style="width: ${item.percent}%"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #666; margin-top: 4px;">
+                        Посещено: ${item.attended} из ${item.total} занятий
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+            
+            document.getElementById('attendanceModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Открыть модальное окно рейтинга
+        function openRankingModal() {
+            const list = document.getElementById('fullRankingList');
+            list.innerHTML = '';
+            
+            fullRanking.forEach((student, index) => {
+                const li = document.createElement('li');
+                li.className = 'full-ranking-item' + (student.current ? ' current' : '');
+                
+                let medalBg = '#f0f0f0';
+                let medalColor = '#666';
+                if (index === 0) { medalBg = '#f39c12'; medalColor = 'white'; }
+                else if (index === 1) { medalBg = '#95a5a6'; medalColor = 'white'; }
+                else if (index === 2) { medalBg = '#cd7f32'; medalColor = 'white'; }
+                
+                li.innerHTML = `
+                    <div class="ranking-name">
+                        <span class="ranking-number" style="background: ${medalBg}; color: ${medalColor};">${index + 1}</span>
+                        ${student.current ? '<strong>' + student.name + ' (Вы)</strong>' : student.name}
+                    </div>
+                    <span class="ranking-score">${student.score}</span>
+                `;
+                list.appendChild(li);
+            });
+            
+            document.getElementById('rankingModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Открыть модальное окно задач
+        function openTasksModal() {
+            const list = document.getElementById('tasksList');
+            list.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'task-item' + (task.completed ? ' completed' : '') + (task.overdue ? ' overdue' : '');
+                
+                const checkIcon = task.completed ? '✓' : '';
+                const statusText = task.overdue ? '⏰ Просрочено' : task.completed ? '✓ Выполнено' : '⏳ В процессе';
+                
+                li.innerHTML = `
+                    <div class="task-checkbox">${checkIcon}</div>
+                    <div class="task-info">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">
+                            <span>📚 ${task.subject}</span>
+                            <span>📅 ${task.deadline}</span>
+                            <span>${statusText}</span>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+            
+            document.getElementById('tasksModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Закрыть модальное окно
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Закрыть при клике на фон
+        function closeModalOnBackdrop(event, modalId) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(modalId);
+            }
+        }
+
+        // Закрыть по Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal('gradeModal');
+                closeModal('attendanceModal');
+                closeModal('rankingModal');
+                closeModal('tasksModal');
+            }
+        });
+
+        // Обновить график успеваемости
+        function updateGradeChart() {
+            const filter = document.getElementById('gradeFilter').value;
+            const data = gradeData[filter];
+            
+            gradeChart.data.labels = data.labels;
+            gradeChart.data.datasets[0].data = data.data;
+            gradeChart.update();
+        }
+
+        // Обновить график посещаемости
+        function updateAttendanceChart() {
+            const filter = document.getElementById('attendanceFilter').value;
+            const data = attendanceData[filter];
+            
+            attendanceChart.data.labels = data.labels;
+            attendanceChart.data.datasets[0].data = data.data;
+            attendanceChart.update();
+        }
+
+        // Инициализация графика успеваемости
+        const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+        gradeChart = new Chart(gradeCtx, {
+            type: 'line',
+            data: {
+                labels: gradeData.semester.labels,
+                datasets: [{
+                    label: 'Средний балл',
+                    data: gradeData.semester.data,
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#3498db',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#333',
+                        padding: 12,
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 13 },
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 3.5,
+                        max: 5,
+                        grid: {
+                            color: '#f0f0f0'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Инициализация графика посещаемости
+        const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+        attendanceChart = new Chart(attendanceCtx, {
+            type: 'bar',
+            data: {
+                labels: attendanceData['2024-2025'].labels,
+                datasets: [{
+                    label: 'Посещаемость %',
+                    data: attendanceData['2024-2025'].data,
+                    backgroundColor: [
+                        'rgba(52, 152, 219, 0.8)',
+                        'rgba(46, 204, 113, 0.8)',
+                        'rgba(155, 89, 182, 0.8)',
+                        'rgba(243, 156, 18, 0.8)'
+                    ],
+                    borderRadius: 8,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#333',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: {
+                            color: '#f0f0f0'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

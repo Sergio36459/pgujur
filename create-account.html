@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание аккаунта - Образовательная платформа</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .account-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 50px 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .platform-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .account-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .student-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .student-info h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .student-info p {
+            font-size: 14px;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-input.error {
+            border-color: #e74c3c;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .password-strength {
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .strength-weak { color: #e74c3c; }
+        .strength-medium { color: #f39c12; }
+        .strength-strong { color: #27ae60; }
+
+        .terms {
+            font-size: 13px;
+            color: #666;
+            margin-top: 20px;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .terms input[type="checkbox"] {
+            margin-top: 3px;
+        }
+
+        .terms a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .terms a:hover {
+            text-decoration: underline;
+        }
+
+        .create-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .create-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .create-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #3498db;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media screen and (max-width: 768px) {
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .header-content {
+                gap: 10px;
+            }
+            
+            .header-title h1 {
+                font-size: 16px;
+            }
+            
+            .header-title p {
+                font-size: 12px;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .account-container {
+                padding: 30px 20px;
+                margin: 0 10px;
+            }
+            
+            .platform-title {
+                font-size: 20px;
+            }
+            
+            .account-title {
+                font-size: 18px;
+            }
+            
+            .form-input {
+                padding: 12px 14px;
+            }
+            
+            .create-button {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">ПГУ</div>
+            <div class="header-title">
+                <h1>Образовательная платформа</h1>
+                <p>Приднестровский государственный университет</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="account-container">
+            <h1 class="platform-title">Образовательная платформа ПГУ</h1>
+            <h2 class="account-title">Создание аккаунта</h2>
+            
+            <div id="studentInfo" class="student-info">
+                <!-- Сюда будет загружена информация о студенте -->
+            </div>
+
+            <form id="accountForm">
+                <div class="form-group">
+                    <label class="form-label">Электронная почта (логин)</label>
+                    <input type="email" class="form-input" id="email" 
+                           placeholder="example@mail.ru" required>
+                    <div class="error-message" id="emailError">
+                        Введите корректный email
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" id="password" 
+                           placeholder="Не менее 8 символов" required minlength="8">
+                    <div class="password-strength" id="passwordStrength"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Подтверждение пароля</label>
+                    <input type="password" class="form-input" id="confirmPassword" 
+                           placeholder="Повторите пароль" required>
+                    <div class="error-message" id="passwordError">
+                        Пароли не совпадают
+                    </div>
+                </div>
+
+                <div class="terms">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">
+                        Я принимаю <a href="#">условия использования</a> и согласен с 
+                        <a href="#">политикой конфиденциальности</a>
+                    </label>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    Создание аккаунта...
+                </div>
+
+                <div class="error-message" id="formError" style="text-align: center; margin-top: 15px;"></div>
+                <div class="success-message" id="formSuccess" style="text-align: center; margin-top: 15px;"></div>
+
+                <button type="submit" class="create-button" id="createButton">
+                    Создать аккаунт
+                </button>
+            </form>
+
+            <a href="registration.html" class="back-link">← Вернуться к вводу кода</a>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const studentInfo = document.getElementById('studentInfo');
+        const accountForm = document.getElementById('accountForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const passwordStrength = document.getElementById('passwordStrength');
+        const formError = document.getElementById('formError');
+        const formSuccess = document.getElementById('formSuccess');
+        const loading = document.getElementById('loading');
+        const createButton = document.getElementById('createButton');
+        const termsCheckbox = document.getElementById('terms');
+
+        let studentData = null;
+        let registrationCode = null;
+
+        // Загрузка данных о студенте из localStorage
+        function loadStudentData() {
+            const pendingData = localStorage.getItem('pendingRegistration');
+            
+            if (!pendingData) {
+                // Нет данных о регистрации - возвращаем на страницу ввода кода
+                window.location.href = 'registration.html';
+                return;
+            }
+
+            try {
+                const data = JSON.parse(pendingData);
+                studentData = data.student;
+                registrationCode = data.code;
+
+                // Отображаем информацию о студенте
+                studentInfo.innerHTML = `
+                    <h3>Информация о студенте:</h3>
+                    <p><strong>ФИО:</strong> ${studentData.surname} ${studentData.name} ${studentData.patronymic}</p>
+                    <p><strong>Код доступа:</strong> ${data.code}</p>
+                    <p><strong>Уровень доступа:</strong> ${formatAccessLevel(studentData.access)}</p>
+                `;
+
+                // Заполняем email, если он есть у студента
+                if (studentData.email && studentData.email !== 'example@gmail.com') {
+                    emailInput.value = studentData.email;
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                window.location.href = 'registration.html';
+            }
+        }
+
+        // Форматирование уровня доступа
+        function formatAccessLevel(access) {
+            const levels = {
+                'ADMIN': 'Администратор',
+                'ELDER': 'Староста группы',
+                'STUDENT': 'Студент'
+            };
+            return levels[access] || access;
+        }
+
+        // Проверка сложности пароля
+        function checkPasswordStrength(password) {
+            if (!password) {
+                passwordStrength.textContent = '';
+                passwordStrength.className = 'password-strength';
+                return;
+            }
+
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            if (strength === 0) {
+                passwordStrength.textContent = '';
+                passwordStrength.className = 'password-strength';
+            } else if (strength < 3) {
+                passwordStrength.textContent = 'Слабый пароль';
+                passwordStrength.className = 'password-strength strength-weak';
+            } else if (strength < 4) {
+                passwordStrength.textContent = 'Средний пароль';
+                passwordStrength.className = 'password-strength strength-medium';
+            } else {
+                passwordStrength.textContent = 'Сильный пароль';
+                passwordStrength.className = 'password-strength strength-strong';
+            }
+        }
+
+        // Показать ошибку поля
+        function showFieldError(field, message) {
+            field.style.display = 'block';
+            field.textContent = message;
+        }
+
+        // Скрыть ошибку поля
+        function hideFieldError(field) {
+            field.style.display = 'none';
+        }
+
+        // Валидация формы
+        function validateForm() {
+            let isValid = true;
+
+            // Очистка ошибок
+            hideFieldError(emailError);
+            hideFieldError(passwordError);
+            hideFieldError(formError);
+            hideFieldError(formSuccess);
+            emailInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+            confirmPasswordInput.classList.remove('error');
+
+            // Проверка email
+            const email = emailInput.value.trim();
+            if (!email) {
+                showFieldError(emailError, 'Введите электронную почту');
+                emailInput.classList.add('error');
+                isValid = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showFieldError(emailError, 'Введите корректный email');
+                emailInput.classList.add('error');
+                isValid = false;
+            }
+
+            // Проверка пароля
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (password.length < 8) {
+                showFieldError(passwordError, 'Пароль должен содержать не менее 8 символов');
+                passwordInput.classList.add('error');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showFieldError(passwordError, 'Пароли не совпадают');
+                confirmPasswordInput.classList.add('error');
+                isValid = false;
+            }
+
+            // Проверка согласия с условиями
+            if (!termsCheckbox.checked) {
+                showFieldError(formError, 'Пожалуйста, примите условия использования');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Создание аккаунта
+        async function createAccount() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            try {
+                const response = await fetch('/api/create-account', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        studentId: studentData.id,
+                        code: registrationCode,
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Аккаунт создан успешно
+                    // Удаляем временные данные
+                    localStorage.removeItem('pendingRegistration');
+                    
+                    // Сохраняем данные пользователя
+                    localStorage.setItem('user', JSON.stringify({
+                        ...studentData,
+                        email: email,
+                        hasPassword: true
+                    }));
+
+                    // Показываем успех
+                    showFieldError(formSuccess, 'Аккаунт успешно создан! Перенаправляем на страницу входа...');
+                    
+                    // Через 2 секунды перенаправляем на страницу входа
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                    
+                    return true;
+                } else {
+                    showFieldError(formError, data.error || 'Ошибка при создании аккаунта');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Ошибка создания аккаунта:', error);
+                showFieldError(formError, 'Ошибка соединения с сервером');
+                return false;
+            }
+        }
+
+        // Обработчики событий
+        passwordInput.addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+            hideFieldError(passwordError);
+            this.classList.remove('error');
+            confirmPasswordInput.classList.remove('error');
+        });
+
+        confirmPasswordInput.addEventListener('input', function() {
+            hideFieldError(passwordError);
+            this.classList.remove('error');
+        });
+
+        emailInput.addEventListener('input', function() {
+            hideFieldError(emailError);
+            this.classList.remove('error');
+        });
+
+        accountForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            // Показываем загрузку
+            loading.style.display = 'block';
+            createButton.disabled = true;
+            hideFieldError(formError);
+            hideFieldError(formSuccess);
+
+            // Создаем аккаунт
+            await createAccount();
+
+            // Скрываем загрузку
+            loading.style.display = 'none';
+            createButton.disabled = false;
+        });
+
+        // Загрузка данных при открытии страницы
+        window.addEventListener('DOMContentLoaded', loadStudentData);
+    </script>
+</body>
+</html>
