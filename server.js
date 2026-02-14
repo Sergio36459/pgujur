@@ -21,12 +21,15 @@ const mimeTypes = {
 };
 
 const PUBLIC_HTML_PATHS = new Set([
-    '/',
     '/index.html',
     '/registration.html',
     '/forgot-password.html',
     '/create-account.html'
 ]);
+
+function normalizePagePath(requestPath) {
+    return requestPath === '/' ? '/index.html' : requestPath;
+}
 
 function resolveDataFile(fileName) {
     const candidates = [
@@ -361,34 +364,34 @@ function handleApiRequest(req, res) {
                     );
                     
                     if (account) {
-                        // Находим студента по ID из аккаунта
+                        // Находим студента по ID из аккаунта (если данные есть)
                         const student = studentsData.find(s => s.id == account.studentId);
-                        
-                        if (student) {
-                            const cleanStudent = {
-                                id: parseInt(student.id) || student.id,
-                                name: student.Имя || student.name,
-                                surname: student.Фамилия || student.surname,
-                                patronymic: student.Отчество || student.patronymic,
-                                code: parseInt(student.КодВхода) || student.КодВхода,
-                                access: student.Access || student.access || 'STUDENT',
-                                email: account.email
-                            };
-                            
-                            res.setHeader('Set-Cookie', `authEmail=${encodeURIComponent(account.email)}; Path=/; HttpOnly; SameSite=Lax`);
-                            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-                            res.end(JSON.stringify({
-                                success: true,
-                                student: cleanStudent,
-                                message: 'Авторизация успешна'
-                            }));
-                        } else {
-                            res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
-                            res.end(JSON.stringify({ 
-                                success: false, 
-                                error: 'Данные студента не найдены' 
-                            }));
-                        }
+
+                        const cleanStudent = student ? {
+                            id: parseInt(student.id) || student.id,
+                            name: student.Имя || student.name,
+                            surname: student.Фамилия || student.surname,
+                            patronymic: student.Отчество || student.patronymic,
+                            code: parseInt(student.КодВхода) || student.КодВхода,
+                            access: student.Access || student.access || 'STUDENT',
+                            email: account.email
+                        } : {
+                            id: account.studentId || null,
+                            name: account.fullName || '',
+                            surname: '',
+                            patronymic: '',
+                            code: account.code || null,
+                            access: account.access || 'STUDENT',
+                            email: account.email
+                        };
+
+                        res.setHeader('Set-Cookie', `authEmail=${encodeURIComponent(account.email)}; Path=/; HttpOnly; SameSite=Lax`);
+                        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+                        res.end(JSON.stringify({
+                            success: true,
+                            student: cleanStudent,
+                            message: 'Авторизация успешна'
+                        }));
                     } else {
                         res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
                         res.end(JSON.stringify({ 
@@ -547,8 +550,9 @@ const httpServer = http.createServer((req, res) => {
     const extname = String(path.extname(filePath)).toLowerCase();
     const contentType = mimeTypes[extname] || 'application/octet-stream';
 
-    const isHtmlRequest = extname === '.html' || requestPath === '/';
-    if (isHtmlRequest && !PUBLIC_HTML_PATHS.has(requestPath)) {
+    const normalizedPath = normalizePagePath(requestPath);
+    const isHtmlRequest = extname === '.html' || normalizedPath === '/index.html';
+    if (isHtmlRequest && !PUBLIC_HTML_PATHS.has(normalizedPath)) {
         const cookies = parseCookies(req.headers.cookie);
         const emailFromCookie = cookies.authEmail;
 
